@@ -6,8 +6,8 @@ license: MIT
 
 # can-it-go
 
-A read-only scanner for macOS. It sorts what it finds into three verdicts and
-gives a reason, a last-used date and a command for each. It never deletes.
+A disk scanner for macOS. It sorts what it finds into three verdicts and
+gives a reason, a last-used date and a command for each. Scanning changes nothing.
 
 ## Steps
 
@@ -34,6 +34,10 @@ gives a reason, a last-used date and a command for each. It never deletes.
 
 4. Remove only what they agreed to, using that item's `command`. If an item has
    no command, tell them how to do it themselves.
+
+   If they'd rather choose themselves, tell them to run `can-it-go clean` in
+   their own terminal. It shows a checklist and asks before removing. Don't
+   run it for them or answer its question.
 
 5. Compare free space before and after, and report the difference.
 
