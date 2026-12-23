@@ -83,6 +83,7 @@ export async function findProjects(roots: string[], home: string): Promise<Proje
         const kind = project && (await generatedKind(p, e.name, names));
         if (project && kind) {
           project.generated.push({ path: p, kind, locked: kind !== "node_modules" || locks });
+          if (kind === "node_modules") await reactNativeNdk(p, project);
           continue;
         }
         if (OPAQUE.has(e.name)) continue;
@@ -125,6 +126,13 @@ async function generatedKind(p: string, name: string, siblings: Set<string>) {
     default:
       return undefined;
   }
+}
+
+/** React Native names its NDK inside its own package, not in the app. */
+async function reactNativeNdk(modules: string, project: Project) {
+  const toml = await read(path.join(modules, "react-native/gradle/libs.versions.toml"));
+  const version = toml.match(/^ndkVersion\s*=\s*"([\d.]+)"/m)?.[1];
+  if (version) project.ndk.add(version);
 }
 
 async function inspect(p: string, name: string, project: Project) {
