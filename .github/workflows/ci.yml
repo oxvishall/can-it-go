@@ -1,8 +1,11 @@
 name: CI
 on:
+  # Docs and images can't break the tool, so they don't need a Mac.
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
 permissions:
   contents: read
 jobs:
