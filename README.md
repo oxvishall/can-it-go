@@ -18,7 +18,7 @@ A scan only looks. **Nothing is removed unless you pick it and type yes.**
 You need a Mac and Node 20 or newer.
 
 ```sh
-npx github:oxvishall/can-it-go
+npx can-it-go
 ```
 
 | Command | What it does |

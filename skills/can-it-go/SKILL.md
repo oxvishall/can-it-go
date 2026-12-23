@@ -14,7 +14,7 @@ gives a reason, a last-used date and a command for each. Scanning changes nothin
 1. Run the scan. It takes about half a minute.
 
    ```sh
-   npx -y github:oxvishall/can-it-go --json
+   npx -y can-it-go --json
    ```
 
    If this repo is checked out, `node dist/cli.js --json` after `npm run build`
