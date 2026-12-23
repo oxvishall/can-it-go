@@ -8,7 +8,7 @@ import type { Context, Rule } from "./rules/context.ts";
 import { gradleRule } from "./rules/gradle.ts";
 import { projectRule } from "./rules/projects.ts";
 import { diskUsage, pool, run, running, sizeOf, type Run, type Running } from "./system.ts";
-import type { Report } from "./types.ts";
+import type { Finding, Report } from "./types.ts";
 
 export const RULES: Rule[] = [projectRule, cacheRule, gradleRule, androidRule, appleRule, appRule];
 
@@ -24,23 +24,30 @@ export interface ScanOptions {
   onProgress?: (message: string) => void;
 }
 
-/** Looks around and reports what's there. Changes nothing. */
-export async function scan(options: ScanOptions = {}): Promise<Report> {
+/** Finds and judges everything, without measuring it. Changes nothing. */
+export async function judge(options: ScanOptions = {}): Promise<{ findings: Finding[]; projects: number }> {
   const home = options.home ?? os.homedir();
-  const roots = options.roots ?? [home];
   const exec = options.run ?? run;
   const say = options.onProgress ?? (() => {});
 
   say("Looking for projects");
-  const [projects, live, disk] = await Promise.all([
-    findProjects(roots, home),
+  const [projects, live] = await Promise.all([
+    findProjects(options.roots ?? [home], home),
     options.running ?? running(exec),
-    diskUsage(home),
   ]);
   const ctx: Context = { home, now: options.now ?? new Date(), projects, running: live, run: exec };
 
   say(`Checking what's in use across ${projects.length} projects`);
   const findings = (await Promise.all(RULES.map((rule) => rule(ctx)))).flat();
+  return { findings, projects: projects.length };
+}
+
+/** Looks around and reports what's there. Changes nothing. */
+export async function scan(options: ScanOptions = {}): Promise<Report> {
+  const home = options.home ?? os.homedir();
+  const exec = options.run ?? run;
+  const say = options.onProgress ?? (() => {});
+  const [{ findings, projects }, disk] = await Promise.all([judge(options), diskUsage(home)]);
 
   let done = 0;
   const items = await pool(findings, 8, async (f) => {
@@ -50,8 +57,8 @@ export async function scan(options: ScanOptions = {}): Promise<Report> {
   });
   return {
     disk,
-    roots,
-    projects: projects.length,
+    roots: options.roots ?? [home],
+    projects,
     items: items
       .filter((i) => i.bytes >= (options.min ?? 0) && i.bytes > 0)
       .sort((a, b) => b.bytes - a.bytes),

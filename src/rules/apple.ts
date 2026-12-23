@@ -45,6 +45,7 @@ export const appleRule: Rule = async (ctx) => {
       : "They hold installed apps and test data.",
     ifRemoved: "The command below removes only simulators Xcode no longer supports.",
     command: "xcrun simctl delete unavailable",
+    ownTool: true,
   });
   return out;
 };

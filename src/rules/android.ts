@@ -79,7 +79,8 @@ async function emulators(ctx: Context) {
       const finding: Finding = {
         name: `Emulator: ${name}`,
         group: "Android",
-        paths: [at],
+        // Both are needed to put it back from the Trash.
+        paths: [at, path.join(dir, file)],
         verdict: live || recent ? "keep" : "ask",
         why: live
           ? "It's running right now."

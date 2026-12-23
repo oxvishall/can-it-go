@@ -28,8 +28,10 @@ export interface Item {
   why: string;
   /** What happens if it goes, and how it comes back. */
   ifRemoved: string;
-  /** Command that removes it. Never run by can-it-go. */
+  /** Command that removes it, for you to run. `clean` never runs it. */
   command?: string;
+  /** True if only its own tool should remove it, so `clean` leaves it out. */
+  ownTool?: boolean;
   lastUsed?: LastUsed;
 }
 
