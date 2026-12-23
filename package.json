@@ -40,7 +40,14 @@
     "cli",
     "agent-skill",
     "claude-code",
-    "codex"
+    "codex",
+    "clean-mac",
+    "mac-cleaner",
+    "free-up-space",
+    "disk-usage",
+    "xcode-cleanup",
+    "deriveddata",
+    "system-data"
   ],
   "author": "oxvishall",
   "license": "MIT",
