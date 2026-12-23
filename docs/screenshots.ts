@@ -3,7 +3,7 @@
  * Run: node --import tsx docs/screenshots.ts   (needs Google Chrome)
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { cleanable } from "../src/clean.ts";
@@ -97,9 +97,23 @@ const offered = report.items.filter(cleanable);
 const checklist = draw({ cursor: 5, picked: new Set([0, 1, 3, 5]) }, offered, { ...options, rows: 30 });
 shoot("clean.png", 960, height(checklist), terminal("can-it-go clean", checklist));
 
+const logo = readFileSync(path.join(import.meta.dirname, "logo/logo-square.svg"), "utf8");
 const rows = [["Can go", "#7ddf9a", "npm cache", "23.1 GB"], ["Your call", "#f2c66d", "Old_Pixel emulator", "11.4 GB"], ["Keep", "#7cc7e8", "Gradle 9.1.0", "5.8 GB"]];
-shoot("social.png", 1280, 640,
-  `<main><h1>can-it-go</h1><p>See what's filling your Mac,<br>what's safe to delete, and why.</p><table>${rows
-    .map(([v, c, n, s]) => `<tr><td style="color:${c}">${v}</td><td>${n}</td><td>${s}</td></tr>`).join("")}</table></main>`,
-  `main{padding:84px 96px}h1{font-size:76px;color:#f4f4f2;letter-spacing:-2px}p{font:400 34px/1.4 -apple-system,sans-serif;margin:22px 0 52px}
-table{width:100%;border-collapse:collapse;font-size:28px}td{padding:16px 0;border-top:1px solid #333a36}td:first-child{width:260px;font-weight:700}td:last-child{text-align:right}`);
+const cover = `<main><header><div><h1>can-it-go</h1><p>See what's filling your Mac,<br>what's safe to delete, and why.</p></div>${logo}</header><table>${rows
+  .map(([v, c, n, s]) => `<tr><td style="color:${c}">${v}</td><td>${n}</td><td>${s}</td></tr>`).join("")}</table></main>`;
+const COVER = `body{display:grid;align-items:center;height:100vh}main{padding:0 96px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}
+header svg{width:250px;height:250px;margin-right:-28px}h1{font-size:76px;color:#f4f4f2;letter-spacing:-2px}p{font:400 34px/1.4 -apple-system,sans-serif;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:28px}td{padding:15px 0;border-top:1px solid #333a36}td:first-child{width:260px;font-weight:700}td:last-child{text-align:right}`;
+shoot("social.png", 1280, 640, cover, COVER);
+
+// Product Hunt gallery.
+mkdirSync(path.join(import.meta.dirname, "product-hunt"), { recursive: true });
+const slide = (file: string, caption: string, command: string, output: string, zoom: number) =>
+  shoot(`product-hunt/${file}`, 1270, 760,
+    `<main><h2>${caption}</h2><div class="panel" style="zoom:${zoom}">${terminal(command, output.replace(/\n+$/, "\n"))}</div></main>`,
+    `body{background:#e9ece8;height:100vh}main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+h2{font:600 38px/1.2 -apple-system,sans-serif;letter-spacing:-.6px;color:#161a18}.panel{background:#161a18;border-radius:10px}.panel .term{padding-bottom:18px}`);
+shoot("product-hunt/1-cover.png", 1270, 760, cover, COVER);
+slide("2-scan.png", "What can go, what to keep, and why", "can-it-go", scanText, 0.95);
+slide("3-clean.png", "You pick what goes, then confirm", "can-it-go clean", checklist, 1.2);
+slide("4-explain.png", "Ask about anything before you delete it", "can-it-go explain old_pixel", explained, 1.35);
