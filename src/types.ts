@@ -1,0 +1,52 @@
+/** Can it go? */
+export type Verdict =
+  /** Rebuilds or downloads again, and nothing seems to be using it. */
+  | "go"
+  /** Holds something of yours, or can't be proven unused. */
+  | "ask"
+  /** Something is using it. */
+  | "keep";
+
+/** When something was last used, and how we know. */
+export interface LastUsed {
+  date: Date;
+  /** The evidence: "last commit", "last edit", "folder changed"… */
+  from: string;
+}
+
+/** One thing taking up space. */
+export interface Item {
+  /** What it is, in plain words. */
+  name: string;
+  /** Group it belongs to: "Projects", "Android"… */
+  group: string;
+  /** Every path it covers. */
+  paths: string[];
+  bytes: number;
+  verdict: Verdict;
+  /** Why it got that verdict. */
+  why: string;
+  /** What happens if it goes, and how it comes back. */
+  ifRemoved: string;
+  /** Command that removes it. Never run by can-it-go. */
+  command?: string;
+  lastUsed?: LastUsed;
+}
+
+/** An item before it's measured. */
+export type Finding = Omit<Item, "bytes">;
+
+/** How full the disk is. */
+export interface Disk {
+  total: number;
+  free: number;
+}
+
+/** What `scan` returns. */
+export interface Report {
+  disk: Disk;
+  items: Item[];
+  /** Folders searched for projects. */
+  roots: string[];
+  projects: number;
+}
