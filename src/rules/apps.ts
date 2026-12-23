@@ -36,8 +36,8 @@ export const appRule: Rule = async (ctx) => {
       paths,
       verdict: installed ? "keep" : "ask",
       why: installed
-        ? `${e.name} is installed, and this holds your ${e.holds}.`
-        : `${e.name} isn't installed any more, but this still holds your ${e.holds}.`,
+        ? `Installed, and holds your ${e.holds}.`
+        : `App is gone, but this holds your ${e.holds}.`,
       ifRemoved: `Your ${e.holds} are gone for good.`,
       command: installed ? undefined : rm(...paths),
       lastUsed: date && { date, from: "folder changed" },
@@ -54,7 +54,7 @@ export const appRule: Rule = async (ctx) => {
       group: "Apps",
       paths: [p],
       verdict: "ask",
-      why: "Apps should make their caches again. Quit the app first.",
+      why: "Usually rebuilt by the app. Quit it first.",
       ifRemoved: "The app may start slower once, or download things again.",
       command: rm(p),
       lastUsed: date && { date, from: "folder changed" },

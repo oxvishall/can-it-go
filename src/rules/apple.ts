@@ -42,8 +42,8 @@ export const appleRule: Rule = async (ctx) => {
     verdict: simulator ? "keep" : "ask",
     why: simulator
       ? "A simulator is running right now."
-      : "They hold installed apps and test data. The command removes only ones Xcode no longer supports.",
-    ifRemoved: "Create new simulators in Xcode.",
+      : "They hold installed apps and test data.",
+    ifRemoved: "The command below removes only simulators Xcode no longer supports.",
     command: "xcrun simctl delete unavailable",
   });
   return out;
