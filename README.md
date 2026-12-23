@@ -1,0 +1,108 @@
+# can-it-go
+
+**See what's filling your Mac, what's safe to delete, and why.**
+
+[![CI](https://github.com/oxvishall/can-it-go/actions/workflows/ci.yml/badge.svg)](https://github.com/oxvishall/can-it-go/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A disk scanner for developers. It finds the space taken by `node_modules`,
+Gradle, Xcode, Android emulators, package caches and more, then answers one
+question about each: can it go?
+
+![can-it-go sorting a Mac's storage into can go, your call and keep, with a size, last-used date and reason for each](docs/scan.png)
+
+It only looks. **It never deletes anything.**
+
+## Try it
+
+You need a Mac and Node 20 or newer.
+
+```sh
+npx github:oxvishall/can-it-go
+```
+
+| Command | What it does |
+| --- | --- |
+| `can-it-go` | Scan and sort everything |
+| `can-it-go explain <name or path>` | Why, what happens if it goes, and the command to remove it |
+| `can-it-go commands` | Commands for everything that can go, to read before you run |
+
+Options: `--all` shows every row, `--min 500` hides anything under 500 MB,
+`--root ~/code` looks for projects only there, and `--json` is for scripts.
+
+![can-it-go explain showing why an old emulator is your call, when it was last started, and how to remove it](docs/explain.png)
+
+## The three verdicts
+
+| Verdict | Meaning | Example |
+| --- | --- | --- |
+| **Can go** | Rebuilds or downloads again, and nothing seems to use it | The npm cache |
+| **Your call** | May hold something of yours, or can't be proven unused | An emulator you haven't opened in a year |
+| **Keep** | Something uses it | The Gradle version your app builds with |
+
+## How it decides
+
+A big folder isn't always a useless one, so it looks for evidence first.
+
+- **Projects:** `node_modules`, `.next`, `build`, `target`, `Pods` and similar
+  are kept if you committed or edited in the last 30 days, if something is
+  running in the project, or if the files are saved in git. With no lock file,
+  no git or a finished APK inside, it's your call.
+- **Gradle:** each version is matched to the projects whose wrapper asks for
+  it, and to running Gradle processes.
+- **Android:** system images are matched to the emulators that boot from them,
+  and NDKs to the projects that name them, including through React Native.
+- **Package caches:** npm, Yarn, Bun, pnpm, pip, uv, Homebrew, CocoaPods,
+  Cargo, Go and Playwright. Most are kept while an install is running.
+- **Xcode:** build data, simulators, archives and iPhone debug files.
+- **Apps:** leftover editor data, app caches, old installers and the Trash.
+
+**"Last used" is an estimate.** macOS doesn't record it reliably for folders,
+so each date says what it's based on, such as the last commit or last edit.
+
+## Use it with an AI agent
+
+The [skill](skills/can-it-go/SKILL.md) teaches an agent to run the scan,
+explain the results and ask before removing anything. It follows the open
+[Agent Skills](https://agentskills.io) format.
+
+```sh
+git clone https://github.com/oxvishall/can-it-go
+mkdir -p ~/.claude/skills && cp -r can-it-go/skills/can-it-go ~/.claude/skills/
+```
+
+That's the folder for Claude Code. For Codex or another agent, copy it to that
+agent's skills folder. Then ask, "What's filling my disk?"
+
+The agent has to run on your Mac. Claude or ChatGPT in a browser can't see
+your files.
+
+## Safe by design
+
+- **Read-only.** The only programs it runs are `du`, `git`, `ps` and `lsof`,
+  and only to read.
+- **Private.** It makes no network requests and collects nothing.
+- **Small.** It has no runtime dependencies.
+
+It can still be wrong. A tool it doesn't know about may use a folder it calls
+unused, so read a command before you run it.
+
+## Contributing
+
+```sh
+npm install
+npm run scan   # run from source
+npm test
+```
+
+Each kind of storage is one short file in [`src/rules`](src/rules). To add
+one, return what you found with a verdict and a reason, and add a test to
+[`test/rules.test.ts`](test/rules.test.ts). If you can't show something is
+unused, make it "your call".
+
+Found a wrong verdict? [Open an issue](https://github.com/oxvishall/can-it-go/issues)
+with the output of `can-it-go explain`, with any private names removed.
+
+## License
+
+[MIT](LICENSE)
