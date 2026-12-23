@@ -86,12 +86,11 @@ explain the results and ask before removing anything. It follows the open
 [Agent Skills](https://agentskills.io) format.
 
 ```sh
-git clone https://github.com/oxvishall/can-it-go
-mkdir -p ~/.claude/skills && cp -r can-it-go/skills/can-it-go ~/.claude/skills/
+npx skills add oxvishall/can-it-go
 ```
 
-That's the folder for Claude Code. For Codex or another agent, copy it to that
-agent's skills folder. Then ask, "What's filling my disk?"
+It asks which agent to install it for. Then ask that agent, "What's filling my
+disk?"
 
 The agent has to run on your Mac. Claude or ChatGPT in a browser can't see
 your files.
