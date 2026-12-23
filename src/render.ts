@@ -13,7 +13,7 @@ const ROWS = 10;
 const LAST_USED = 13;
 
 const HEADINGS: Record<Verdict, { title: string; note: string; code: string }> = {
-  go: { title: "CAN GO", note: "comes back by itself when you need it", code: "32" },
+  go: { title: "CAN GO", note: "rebuilds or downloads again", code: "32" },
   ask: { title: "YOUR CALL", note: "may hold something of yours", code: "33" },
   keep: { title: "KEEP", note: "in use", code: "36" },
 };
