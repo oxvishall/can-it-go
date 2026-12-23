@@ -1,0 +1,58 @@
+{
+  "name": "can-it-go",
+  "version": "0.1.0",
+  "description": "See what's filling your Mac, what's safe to delete, and why. A read-only disk scanner for developers.",
+  "type": "module",
+  "bin": {
+    "can-it-go": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "darwin"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "tsc -p tsconfig.json --noEmit && node --import tsx --test test/*.test.ts",
+    "scan": "node --import tsx src/cli.ts"
+  },
+  "keywords": [
+    "disk-space",
+    "disk-cleanup",
+    "mac",
+    "macos",
+    "storage",
+    "cleanup",
+    "node_modules",
+    "gradle",
+    "xcode",
+    "android",
+    "flutter",
+    "rust",
+    "cache-cleaner",
+    "developer-tools",
+    "cli",
+    "agent-skill",
+    "claude-code",
+    "codex"
+  ],
+  "author": "oxvishall",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxvishall/can-it-go.git"
+  },
+  "homepage": "https://github.com/oxvishall/can-it-go#readme",
+  "bugs": "https://github.com/oxvishall/can-it-go/issues",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
