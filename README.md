@@ -1,3 +1,5 @@
+<img src="docs/logo/logo.svg" alt="can-it-go logo: a disk with one green slice pulled out" width="96">
+
 # can-it-go
 
 **See what's filling your Mac, what's safe to delete, and why.**
