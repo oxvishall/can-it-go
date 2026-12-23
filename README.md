@@ -11,7 +11,7 @@ question about each: can it go?
 
 ![can-it-go sorting a Mac's storage into can go, your call and keep, with a size, last-used date and reason for each](docs/scan.png)
 
-It only looks. **It never deletes anything.**
+A scan only looks. **Nothing is removed unless you pick it and type yes.**
 
 ## Try it
 
@@ -25,12 +25,31 @@ npx github:oxvishall/can-it-go
 | --- | --- |
 | `can-it-go` | Scan and sort everything |
 | `can-it-go explain <name or path>` | Why, what happens if it goes, and the command to remove it |
+| `can-it-go clean` | Pick what to remove from a checklist, then confirm |
 | `can-it-go commands` | Commands for everything that can go, to read before you run |
 
 Options: `--all` shows every row, `--min 500` hides anything under 500 MB,
 `--root ~/code` looks for projects only there, and `--json` is for scripts.
 
 ![can-it-go explain showing why an old emulator is your call, when it was last started, and how to remove it](docs/explain.png)
+
+## Cleaning up
+
+![can-it-go clean showing a checklist with a few items ticked and what happens to the selected one](docs/clean.png)
+
+- Nothing is ticked when you start.
+- **Can go** is deleted, because it can be rebuilt or downloaded again.
+- **Your call** is moved to the Trash, with a note of where each thing came
+  from. Empty the Trash to get that space back.
+- **Keep** isn't offered at all.
+- It checks everything again after you confirm. If you've opened a project
+  since the scan, that project is left alone.
+- It stays inside your home folder, or the folders you gave with `--root`, and
+  never follows links.
+- There's no option to skip the question.
+
+A few things should only be removed by their own tool, such as iOS simulators
+and the pnpm store. `clean` leaves those out, and `explain` shows the command.
 
 ## The three verdicts
 
@@ -79,13 +98,13 @@ your files.
 
 ## Safe by design
 
-- **Read-only.** The only programs it runs are `du`, `git`, `ps` and `lsof`,
-  and only to read.
+- **Careful.** Only `clean` removes anything, and only what you ticked. The
+  only programs it runs are `du`, `git`, `ps` and `lsof`, and only to read.
 - **Private.** It makes no network requests and collects nothing.
 - **Small.** It has no runtime dependencies.
 
 It can still be wrong. A tool it doesn't know about may use a folder it calls
-unused, so read a command before you run it.
+unused, so read the reason before you remove something.
 
 ## Contributing
 

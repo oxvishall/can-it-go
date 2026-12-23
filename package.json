@@ -1,7 +1,7 @@
 {
   "name": "can-it-go",
   "version": "0.1.0",
-  "description": "See what's filling your Mac, what's safe to delete, and why. A read-only disk scanner for developers.",
+  "description": "See what's filling your Mac, what's safe to delete, and why. A disk scanner and cleaner for developers.",
   "type": "module",
   "bin": {
     "can-it-go": "dist/cli.js"
