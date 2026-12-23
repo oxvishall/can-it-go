@@ -105,6 +105,45 @@ your files.
 It can still be wrong. A tool it doesn't know about may use a folder it calls
 unused, so read the reason before you remove something.
 
+## Common questions
+
+### Is it safe to delete `node_modules`?
+
+Usually, yes. It holds downloaded packages, and `npm install` brings them back.
+Check two things first: that the project has a lock file, so you get the same
+versions, and that nothing is running in it.
+
+### Can I delete `~/.gradle/caches`?
+
+Yes, when no build is running. Gradle downloads what it needs again, so the
+next build is slow and needs the internet. Removing only the versions no
+project uses saves you that wait, and can-it-go shows which those are.
+
+### What is Xcode's DerivedData, and can I delete it?
+
+It's build output and indexes that Xcode makes for your projects. Quit Xcode,
+then delete it. The next build of each project is slower.
+
+### Can I delete old Android emulators?
+
+Yes, but the apps and data on them go too. can-it-go shows when you last
+started each one, and `clean` moves it to the Trash, not straight to deletion.
+
+### Why is "System Data" or "Documents" so large on my Mac?
+
+macOS groups files into broad categories, and developer files such as package
+caches, emulators and simulators can end up in them without being named. Run
+`npx can-it-go` to see them one by one.
+
+### Does it delete anything by itself?
+
+No. A scan changes nothing, and `clean` removes only what you tick, after you
+type yes.
+
+### Does it work on Windows or Linux?
+
+Not yet. It only knows where things live on macOS.
+
 ## Contributing
 
 ```sh
