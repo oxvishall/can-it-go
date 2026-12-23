@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { TestContext } from "node:test";
-import { scan } from "../src/scan.ts";
+import { judge, scan } from "../src/scan.ts";
 import type { Run, Running } from "../src/system.ts";
 import type { Item } from "../src/types.ts";
 
@@ -37,14 +37,13 @@ export async function look(home: string, o: Options = {}) {
     if (args.includes("ls-files")) return o.tracked?.[path.basename(args[1] as string)] ?? "";
     return "";
   };
-  const report = await scan({
-    home, now: NOW, run,
-    running: { commands: [], folders: [], ...o.running },
-  });
+  const options = { home, now: NOW, run, running: { commands: [], folders: [], ...o.running } };
+  const report = await scan(options);
+  const recheck = async () => (await judge(options)).findings;
   const get = (name: string): Item => {
     const item = report.items.find((i) => i.name === name);
     if (!item) throw new Error(`no "${name}" in: ${report.items.map((i) => i.name).join(", ")}`);
     return item;
   };
-  return { report, get, calls };
+  return { report, get, calls, recheck };
 }

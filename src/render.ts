@@ -1,4 +1,5 @@
 import { ago } from "./time.ts";
+import { cleanable, type Outcome } from "./clean.ts";
 import type { Item, Report, Verdict } from "./types.ts";
 
 export interface RenderOptions {
@@ -12,13 +13,13 @@ export interface RenderOptions {
 const ROWS = 10;
 const LAST_USED = 13;
 
-const HEADINGS: Record<Verdict, { title: string; note: string; code: string }> = {
+export const HEADINGS: Record<Verdict, { title: string; note: string; code: string }> = {
   go: { title: "CAN GO", note: "rebuilds or downloads again", code: "32" },
   ask: { title: "YOUR CALL", note: "may hold something of yours", code: "33" },
   keep: { title: "KEEP", note: "in use", code: "36" },
 };
 
-const paint = (on: boolean) => {
+export const paint = (on: boolean) => {
   const wrap = (code: string) => (s: string) => (on ? `\u001b[${code}m${s}\u001b[0m` : s);
   return { bold: wrap("1"), dim: wrap("2"), code: (c: string, s: string) => wrap(c)(s) };
 };
@@ -34,7 +35,7 @@ export function size(bytes: number): string {
 // eslint-disable-next-line no-control-regex
 export const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f]/g, "?");
 
-const fit = (s: string, n: number) => (s.length <= n ? s.padEnd(n) : `${s.slice(0, n - 1)}…`);
+export const fit = (s: string, n: number) => (s.length <= n ? s.padEnd(n) : `${s.slice(0, n - 1)}…`);
 const sum = (items: Item[]) => items.reduce((t, i) => t + i.bytes, 0);
 
 export function renderReport(report: Report, o: RenderOptions): string {
@@ -70,8 +71,9 @@ export function renderReport(report: Report, o: RenderOptions): string {
   if (report.items.length === 0) out.push("", "  Nothing large found.");
   out.push(
     "",
-    c.dim(`  Checked ${report.projects} projects. Nothing was deleted: can-it-go only looks.`),
+    c.dim(`  Checked ${report.projects} projects. Nothing was deleted.`),
     `  ${c.bold("can-it-go explain <name>")}  ${c.dim("why, and the command to remove it")}`,
+    `  ${c.bold("can-it-go clean")}           ${c.dim("pick what to remove")}`,
     "",
   );
   return out.join("\n");
@@ -96,6 +98,45 @@ export function renderItem(i: Item, o: RenderOptions): string {
   if (i.command && i.verdict !== "keep") out.push("", row("To remove", clean(i.command)));
   out.push("");
   return out.join("\n");
+}
+
+/** What's about to happen, before the last question. */
+export function renderPlan(items: Item[], o: RenderOptions): string {
+  const c = paint(o.color);
+  const out = [""];
+  for (const [verdict, title] of [["go", "Delete for good"], ["ask", "Move to the Trash"]] as const) {
+    const some = items.filter((i) => i.verdict === verdict);
+    if (some.length === 0) continue;
+    out.push(`  ${c.bold(title)}  ${size(sum(some))}`);
+    for (const i of some) {
+      out.push(`  ${size(i.bytes).padStart(7)}  ${clean(i.name)}`);
+      for (const p of i.paths) out.push(c.dim(`           ${clean(p)}`));
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+
+export function renderOutcomes(outcomes: Outcome[], free: number, o: RenderOptions): string {
+  const c = paint(o.color);
+  const of = (r: Outcome["result"]) => outcomes.filter((x) => x.result === r);
+  const total = (r: Outcome["result"]) => size(sum(of(r).map((x) => x.item)));
+  const out = [""];
+  if (of("deleted").length) out.push(`  Deleted ${c.bold(total("deleted"))}.`);
+  if (of("trashed").length) {
+    out.push(`  Moved ${c.bold(total("trashed"))} to the Trash. Empty it to get that space back.`);
+  }
+  for (const x of [...of("skipped"), ...of("failed")]) {
+    out.push(`  ${x.result === "failed" ? "Couldn't finish" : "Left alone"}: ${clean(x.item.name)}. ${c.dim(clean(x.note ?? ""))}`);
+  }
+  out.push(`  ${c.bold(size(free))} free now.`, "");
+  return out.join("\n");
+}
+
+/** What clean leaves out because its own tool should remove it. */
+export function renderLeftOut(report: Report): string {
+  const some = report.items.filter((i) => i.verdict !== "keep" && !cleanable(i));
+  return some.length ? `  Not offered here: ${some.map((i) => clean(i.name)).join(", ")}. Use can-it-go explain for those.` : "";
 }
 
 /** Commands for everything that can go, for the user to read and run. */

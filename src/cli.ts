@@ -3,17 +3,23 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { renderCommands, renderItem, renderReport, size } from "./render.ts";
-import { scan } from "./scan.ts";
-import { changed, exists, inside, sizeOf } from "./system.ts";
+import { cleanable, remove } from "./clean.ts";
+import { confirm, pick } from "./picker.ts";
+import {
+  renderCommands, renderItem, renderLeftOut, renderOutcomes, renderPlan, renderReport, size, type RenderOptions,
+} from "./render.ts";
+import { judge, scan } from "./scan.ts";
+import { changed, diskUsage, exists, inside, sizeOf } from "./system.ts";
 import { ago } from "./time.ts";
+import type { Report } from "./types.ts";
 
 const HELP = `
   can-it-go: see what's filling your Mac, what's safe to delete, and why.
-  It only looks. It never deletes anything.
+  Only "clean" removes anything, and it asks first.
 
   can-it-go                     scan and sort everything into can go, your call, keep
   can-it-go explain <name>      why, what happens if it goes, and the command
+  can-it-go clean               pick what to remove, then confirm
   can-it-go commands            commands for everything that can go
 
   --all           show every row, not just the largest
@@ -43,11 +49,14 @@ async function main(): Promise<number> {
   if (process.platform !== "darwin") return fail("can-it-go only knows its way around macOS for now.");
 
   const [command = "scan", ...rest] = positionals;
-  if (!["scan", "explain", "commands"].includes(command)) {
+  if (!["scan", "explain", "commands", "clean"].includes(command)) {
     return fail(`I don't know "${command}". Try can-it-go --help.`);
   }
   const query = rest.join(" ");
   if (command === "explain" && !query) return fail("Explain what? Try: can-it-go explain ~/.gradle");
+  if (command === "clean" && (values.json || !process.stdin.isTTY || !process.stdout.isTTY)) {
+    return fail("clean needs a terminal, so it can ask you first. For scripts, see can-it-go commands.");
+  }
   const min = values.min === undefined ? 100 : Number(values.min);
   if (!Number.isFinite(min) || min < 0) return fail("--min needs a number of megabytes, such as --min 500.");
 
@@ -67,6 +76,7 @@ async function main(): Promise<number> {
     all: values.all,
   };
 
+  if (command === "clean") return cleanUp(report, options);
   if (command === "commands") return print(renderCommands(report));
   if (command === "scan") {
     return print(values.json ? JSON.stringify(report, null, 2) : renderReport(report, options));
@@ -93,6 +103,32 @@ async function main(): Promise<number> {
     );
   }
   return fail(`Nothing found for "${query}".`);
+}
+
+async function cleanUp(report: Report, options: RenderOptions): Promise<number> {
+  const items = report.items
+    .filter(cleanable)
+    .sort((a, b) => Number(a.verdict === "ask") - Number(b.verdict === "ask") || b.bytes - a.bytes);
+  if (items.length === 0) return print("\n  Nothing to clean.\n");
+
+  const chosen = await pick(items, options.color);
+  if (chosen.length === 0) return print("\n  Nothing was removed.\n");
+  print(renderPlan(chosen, options));
+  if (!(await confirm("  Type yes to remove these: "))) return print("\n  Nothing was removed.\n");
+
+  const home = os.homedir();
+  const outcomes = await remove(chosen, {
+    home,
+    roots: report.roots,
+    now: new Date(),
+    recheck: async () => (await judge({ roots: report.roots })).findings,
+    onProgress: (m) => process.stdout.write(`\r\u001b[K  ${m}…`),
+  });
+  process.stdout.write("\r\u001b[K");
+  print(renderOutcomes(outcomes, (await diskUsage(home)).free, options));
+  const left = renderLeftOut(report);
+  if (left) print(`${left}\n`);
+  return outcomes.some((x) => x.result === "failed") ? 1 : 0;
 }
 
 function print(text: string): number {
