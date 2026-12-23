@@ -6,6 +6,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { cleanable } from "../src/clean.ts";
+import { draw } from "../src/picker.ts";
 import { renderItem, renderReport } from "../src/render.ts";
 import type { Item, Report, Verdict } from "../src/types.ts";
 
@@ -17,7 +19,7 @@ const item = (
   verdict: Verdict, gb: number, name: string, days: number | undefined, why: string,
   more: Partial<Item> = {},
 ): Item => ({
-  name, verdict, why, bytes: gb * 1e9, group: "", paths: [HOME], ifRemoved: "",
+  name, verdict, why, bytes: gb * 1e9, group: "", paths: [HOME], ifRemoved: "", command: "rm",
   lastUsed: days === undefined ? undefined : { date: new Date(now.getTime() - days * 864e5), from: "last commit" },
   ...more,
 });
@@ -37,7 +39,7 @@ const report: Report = {
     item("go", 2.2, "old-shop: node_modules", 240, "Generated files in a quiet project."),
     item("go", 1.9, "Gradle 8.4", 210, "No project found uses this version."),
     emulator,
-    item("ask", 5.8, "iOS simulators", 3, "They hold installed apps and test data."),
+    item("ask", 5.8, "iOS simulators", 3, "They hold installed apps and test data.", { ownTool: true }),
     item("ask", 1.3, "Installer: android-studio.dmg", 400, "Not needed once the app is installed."),
     item("keep", 5.8, "Gradle 9.1.0", 22, "notes-app builds with it."),
     item("keep", 4.2, "notes-app: build", 0, "Something is running in this project."),
@@ -90,6 +92,10 @@ const height = (text: string) => Math.ceil(32 + (text.split("\n").length + 1) * 
 shoot("scan.png", 1040, height(scanText), terminal("can-it-go", scanText));
 const explained = renderItem(emulator, options);
 shoot("explain.png", 860, height(explained), terminal("can-it-go explain old_pixel", explained));
+
+const offered = report.items.filter(cleanable);
+const checklist = draw({ cursor: 5, picked: new Set([0, 1, 3, 5]) }, offered, { ...options, rows: 30 });
+shoot("clean.png", 960, height(checklist), terminal("can-it-go clean", checklist));
 
 const rows = [["Can go", "#7ddf9a", "npm cache", "23.1 GB"], ["Your call", "#f2c66d", "Old_Pixel emulator", "11.4 GB"], ["Keep", "#7cc7e8", "Gradle 9.1.0", "5.8 GB"]];
 shoot("social.png", 1280, 640,
