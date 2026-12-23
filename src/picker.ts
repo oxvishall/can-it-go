@@ -67,7 +67,7 @@ export function draw(state: Picking, items: Item[], o: { color: boolean; width: 
     ...lines,
     "",
     `  ${wrap(current.why)}`,
-    `  ${c.dim(wrap(current.verdict === "ask" ? `Goes to the Trash. ${current.ifRemoved}` : current.ifRemoved))}`,
+    `  ${c.dim(wrap(current.verdict === "ask" ? `Goes to the Trash. Once you empty it: ${current.ifRemoved}` : current.ifRemoved))}`,
     "",
     `  ${c.bold(size(total))} ticked`,
   ].join("\n");
