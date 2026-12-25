@@ -117,6 +117,20 @@ test("a cache in use is kept until the install finishes", async (t) => {
   assert.equal(busy.get("npm cache").verdict, "keep");
 });
 
+test("last used comes from the newest file inside, not the folder's own date", async (t) => {
+  const home = await fakeHome(t, { "Library/Caches/SomeApp/a/b/new": "", "Library/Caches/SomeApp/old": "" });
+  const at = path.join(home, "Library/Caches/SomeApp");
+  const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
+  await fs.utimes(path.join(at, "a/b/new"), day(2), day(2));
+  // Neither Finder's own file nor a date in the future counts.
+  await fs.writeFile(path.join(at, ".DS_Store"), "");
+  await fs.utimes(path.join(at, ".DS_Store"), day(1), day(1));
+  await fs.utimes(path.join(at, "old"), day(-90), day(-90));
+  for (const d of ["a/b", "a", "."]) await fs.utimes(path.join(at, d), day(200), day(200));
+  const used = (await look(home)).get("SomeApp cache").lastUsed;
+  assert.deepEqual(used, { date: day(2), from: "newest file inside" });
+});
+
 test("only du and git are ever run, and git only to read", async (t) => {
   const { calls } = await look(await fakeHome(t, app()));
   for (const [cmd, , , sub] of calls) {

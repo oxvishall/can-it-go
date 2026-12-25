@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { changed, exists, folders, list, rm } from "../system.ts";
+import { exists, folders, list, newest, rm } from "../system.ts";
+import { latest } from "../time.ts";
 import type { Finding } from "../types.ts";
 import type { Rule } from "./context.ts";
 
@@ -28,8 +29,6 @@ export const appRule: Rule = async (ctx) => {
     }
     if (paths.length === 0) continue;
     const installed = apps.some((a) => a.startsWith(e.name) && a.endsWith(".app"));
-    const date = await changed(path.join(paths[0] as string, "User/globalStorage"))
-      ?? (await changed(paths[0] as string));
     out.push({
       name: `${e.name} data`,
       group: "Apps",
@@ -40,7 +39,7 @@ export const appRule: Rule = async (ctx) => {
         : `App is gone, but this holds your ${e.holds}.`,
       ifRemoved: `Your ${e.holds} are gone for good.`,
       command: installed ? undefined : rm(...paths),
-      lastUsed: date && { date, from: "folder changed" },
+      lastUsed: latest(...(await Promise.all(paths.map((p) => newest(p, ctx.now))))),
     });
   }
 
@@ -48,7 +47,6 @@ export const appRule: Rule = async (ctx) => {
     const name = path.basename(p);
     // Apple's own caches look after themselves.
     if (KNOWN_CACHES.has(name) || name.startsWith("com.apple.")) continue;
-    const date = await changed(p);
     out.push({
       name: `${name} cache`,
       group: "Apps",
@@ -57,7 +55,7 @@ export const appRule: Rule = async (ctx) => {
       why: "Usually rebuilt by the app. Quit it first.",
       ifRemoved: "The app may start slower once, or download things again.",
       command: rm(p),
-      lastUsed: date && { date, from: "folder changed" },
+      lastUsed: await newest(p, ctx.now),
     });
   }
 

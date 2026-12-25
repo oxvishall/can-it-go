@@ -1,5 +1,5 @@
 import path from "node:path";
-import { changed, exists, rm } from "../system.ts";
+import { exists, newest, rm } from "../system.ts";
 import type { Finding } from "../types.ts";
 import type { Rule } from "./context.ts";
 
@@ -11,8 +11,7 @@ export const appleRule: Rule = async (ctx) => {
   const out: Finding[] = [];
   const add = async (at: string, f: Omit<Finding, "paths" | "group" | "lastUsed">) => {
     if (!(await exists(at))) return;
-    const date = await changed(at);
-    out.push({ ...f, group: "Xcode", paths: [at], lastUsed: date && { date, from: "folder changed" } });
+    out.push({ ...f, group: "Xcode", paths: [at], lastUsed: await newest(at, ctx.now) });
   };
 
   const derived = path.join(dev, "Xcode/DerivedData");

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { changed, exists, rm } from "../system.ts";
+import { exists, newest, rm } from "../system.ts";
 import type { Finding } from "../types.ts";
 import type { Rule } from "./context.ts";
 
@@ -37,7 +37,6 @@ export const cacheRule: Rule = async (ctx) => {
     const at = path.join(ctx.home, c.at);
     if (!(await exists(at))) continue;
     const busy = c.busy && ctx.running.commands.some((cmd) => c.busy?.test(cmd));
-    const date = await changed(at);
     out.push({
       name: c.name,
       group: "Package caches",
@@ -49,7 +48,7 @@ export const cacheRule: Rule = async (ctx) => {
       ifRemoved: "Downloaded again when needed, so your next install is slower.",
       command: c.command ?? rm(at),
       ownTool: c.ownTool,
-      lastUsed: date && { date, from: "folder changed" },
+      lastUsed: await newest(at, ctx.now),
     });
   }
   return out;

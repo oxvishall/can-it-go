@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Disk } from "./types.ts";
+import type { Disk, LastUsed } from "./types.ts";
 
 /** Runs a program without a shell. Empty string if it fails. */
 export type Run = (cmd: string, args: string[]) => Promise<string>;
@@ -55,6 +55,41 @@ export const changed = (p: string) =>
     (s) => s.mtime,
     () => undefined,
   );
+
+/** Most files and folders looked at when dating one folder. */
+const LOOK_AT = 2000;
+
+/**
+ * When anything in `p` last changed. A folder's own date only moves when
+ * something directly inside it is added or removed, so this looks further in,
+ * level by level, and stops after `LOOK_AT` entries. Links aren't followed.
+ */
+export async function newest(p: string, now: Date): Promise<LastUsed | undefined> {
+  const top = await fs.lstat(p).catch(() => undefined);
+  if (!top) return undefined;
+  let best: LastUsed = { date: top.mtime, from: "folder changed" };
+  let left = LOOK_AT;
+  let level = top.isDirectory() ? [p] : [];
+  while (level.length && left > 0) {
+    const next: string[] = [];
+    for (const dir of level) {
+      if (left <= 0) break;
+      // Finder writes .DS_Store when you only look at a folder.
+      const names = (await list(dir)).filter((n) => n !== ".DS_Store").slice(0, left);
+      left -= names.length;
+      await pool(names, 32, async (name) => {
+        const at = path.join(dir, name);
+        const stat = await fs.lstat(at).catch(() => undefined);
+        if (!stat) return;
+        // A date in the future says nothing about use.
+        if (stat.mtime > best.date && stat.mtime <= now) best = { date: stat.mtime, from: "newest file inside" };
+        if (stat.isDirectory()) next.push(at);
+      });
+    }
+    level = next;
+  }
+  return best;
+}
 
 /** Space on disk used by `paths`. */
 export async function sizeOf(paths: string[], exec: Run = run): Promise<number> {
