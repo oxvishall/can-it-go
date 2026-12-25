@@ -87,7 +87,7 @@ async function main(): Promise<number> {
   const matches = report.items.filter((i) =>
     isPath
       ? i.paths.some((p) => inside(p, target) || inside(target, p))
-      : i.name.toLowerCase().includes(query.toLowerCase()),
+      : `${i.name}\n${i.group}`.toLowerCase().includes(query.toLowerCase()),
   );
   if (values.json) return print(JSON.stringify(matches, null, 2));
   if (matches.length) {
