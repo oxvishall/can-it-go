@@ -1,6 +1,6 @@
 {
   "name": "can-it-go",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "See what's filling your Mac, what's safe to delete, and why. A disk scanner and cleaner for developers.",
   "type": "module",
   "bin": {
