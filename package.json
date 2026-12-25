@@ -32,6 +32,7 @@
     "node_modules",
     "gradle",
     "xcode",
+    "docker",
     "android",
     "flutter",
     "rust",

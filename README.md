@@ -8,8 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A disk scanner for developers. It finds the space taken by `node_modules`,
-Gradle, Xcode, Android emulators, package caches and more, then answers one
-question about each: can it go?
+Gradle, Xcode, Android emulators, Docker, package caches and more, then answers
+one question about each: can it go?
 
 ![can-it-go sorting a Mac's storage into can go, your call and keep, with a size, last-used date and reason for each](docs/scan.png)
 
@@ -50,8 +50,8 @@ Options: `--all` shows every row, `--min 500` hides anything under 500 MB,
   never follows links.
 - There's no option to skip the question.
 
-A few things should only be removed by their own tool, such as iOS simulators
-and the pnpm store. `clean` leaves those out, and `explain` shows the command.
+A few things should only be removed by their own tool, such as Docker data, iOS
+simulators and the pnpm store. `clean` leaves those out, and `explain` shows the command.
 
 ## The three verdicts
 
@@ -76,10 +76,14 @@ A big folder isn't always a useless one, so it looks for evidence first.
 - **Package caches:** npm, Yarn, Bun, pnpm, pip, uv, Homebrew, CocoaPods,
   Cargo, Go and Playwright. Most are kept while an install is running.
 - **Xcode:** build data, simulators, archives and iPhone debug files.
+- **Docker:** Docker Desktop, OrbStack and Colima. Always your call, because
+  volumes can hold databases. If it's running, `explain` shows how much of the
+  images, containers, volumes and build cache Docker counts as unused.
 - **Apps:** leftover editor data, app caches, old installers and the Trash.
 
 **"Last used" is an estimate.** macOS doesn't record it reliably for folders,
-so each date says what it's based on, such as the last commit or last edit.
+so each date says what it's based on, such as the last commit, the last edit or
+the newest file inside.
 
 ## Use it with an AI agent
 
@@ -100,8 +104,10 @@ your files.
 ## Safe by design
 
 - **Careful.** Only `clean` removes anything, and only what you ticked. The
-  only programs it runs are `du`, `git`, `ps` and `lsof`, and only to read.
-- **Private.** It makes no network requests and collects nothing.
+  only programs it runs are `du`, `git`, `ps`, `lsof` and, if you use it,
+  `docker`, and only to read.
+- **Private.** It makes no network requests and collects nothing. It asks Docker
+  only through its socket on your Mac, never a remote server.
 - **Small.** It has no runtime dependencies.
 
 It can still be wrong. A tool it doesn't know about may use a folder it calls
@@ -130,6 +136,13 @@ then delete it. The next build of each project is slower.
 
 Yes, but the apps and data on them go too. can-it-go shows when you last
 started each one, and `clean` moves it to the Trash, not straight to deletion.
+
+### How do I free up Docker space on a Mac?
+
+Start Docker, then run `npx can-it-go explain docker`. It shows what Docker
+counts as unused and gives you a `docker system prune` command. That clears
+stopped containers, unused networks, untagged images and build cache, and leaves
+your volumes alone.
 
 ### Why is "System Data" or "Documents" so large on my Mac?
 

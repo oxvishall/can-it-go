@@ -1,6 +1,6 @@
 ---
 name: can-it-go
-description: Find out what is filling a Mac's disk, what is safe to delete and why. Use when the user asks about disk space, storage, a full Mac, large folders, or clearing node_modules, Gradle, Xcode, Android, npm or other developer caches.
+description: Find out what is filling a Mac's disk, what is safe to delete and why. Use when the user asks about disk space, storage, a full Mac, large folders, or clearing node_modules, Gradle, Xcode, Android, Docker, npm or other developer caches.
 license: MIT
 ---
 
@@ -43,6 +43,8 @@ gives a reason, a last-used date and a command for each. Scanning changes nothin
 
 ## Rules
 
+- For Docker, the command clears only part of what's listed, so don't promise the
+  full size. Never add `--volumes` or `-a` unless they ask for it.
 - Never remove a `keep` item, or anything the scan didn't list.
 - Never delete without a clear yes for that item. "Clean my disk" isn't one.
 - Don't stop someone's running programs to free up a file.
