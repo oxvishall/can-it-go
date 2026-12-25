@@ -26,6 +26,8 @@ interface Options {
   running?: Partial<Running>;
   /** Answers `git ls-files`, by project folder name. */
   tracked?: Record<string, string>;
+  /** Answers `docker system df`. */
+  docker?: string;
 }
 
 /** Scans `home` with stand-ins for git, du and the process list. */
@@ -34,6 +36,7 @@ export async function look(home: string, o: Options = {}) {
   const run: Run = async (cmd, args) => {
     calls.push([cmd, ...args]);
     if (cmd.endsWith("/du")) return args.slice(2).map((p) => `1000\t${p}`).join("\n");
+    if (cmd === "docker") return o.docker ?? "";
     if (args.includes("ls-files")) return o.tracked?.[path.basename(args[1] as string)] ?? "";
     return "";
   };

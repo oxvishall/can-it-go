@@ -3,12 +3,12 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Disk, LastUsed } from "./types.ts";
 
-/** Runs a program without a shell. Empty string if it fails. */
-export type Run = (cmd: string, args: string[]) => Promise<string>;
+/** Runs a program without a shell, for at most `timeout` ms. Empty string if it fails. */
+export type Run = (cmd: string, args: string[], timeout?: number) => Promise<string>;
 
-export const run: Run = (cmd, args) =>
+export const run: Run = (cmd, args, timeout = 120_000) =>
   new Promise((resolve) => {
-    execFile(cmd, args, { maxBuffer: 64e6, timeout: 120_000 }, (_err, stdout) =>
+    execFile(cmd, args, { maxBuffer: 64e6, timeout }, (_err, stdout) =>
       // du exits 1 when it can't read a folder but still prints the rest.
       resolve(stdout ?? ""),
     );

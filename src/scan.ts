@@ -5,12 +5,13 @@ import { appRule } from "./rules/apps.ts";
 import { appleRule } from "./rules/apple.ts";
 import { cacheRule } from "./rules/caches.ts";
 import type { Context, Rule } from "./rules/context.ts";
+import { dockerRule } from "./rules/docker.ts";
 import { gradleRule } from "./rules/gradle.ts";
 import { projectRule } from "./rules/projects.ts";
 import { diskUsage, pool, run, running, sizeOf, type Run, type Running } from "./system.ts";
 import type { Finding, Report } from "./types.ts";
 
-export const RULES: Rule[] = [projectRule, cacheRule, gradleRule, androidRule, appleRule, appRule];
+export const RULES: Rule[] = [projectRule, cacheRule, gradleRule, androidRule, appleRule, dockerRule, appRule];
 
 export interface ScanOptions {
   home?: string;

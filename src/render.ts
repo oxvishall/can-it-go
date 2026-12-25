@@ -91,6 +91,7 @@ export function renderItem(i: Item, o: RenderOptions): string {
     row("If it goes", i.ifRemoved),
   ];
   if (i.lastUsed) out.push(row("Last used", `${ago(i.lastUsed.date, o.now)} (${i.lastUsed.from})`));
+  i.details?.forEach((d, n) => out.push(row(n ? "" : "Inside", clean(d))));
   out.push(row("Where", clean(i.paths[0] ?? "")));
   for (const p of i.paths.slice(1, 6)) out.push(row("", clean(p)));
   if (i.paths.length > 6) out.push(row("", `and ${i.paths.length - 6} more`));

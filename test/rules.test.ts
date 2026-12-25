@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { cleanable } from "../src/clean.ts";
 import { NOW, fakeHome, look } from "./home.ts";
 
 const app = (extra: Record<string, string> = {}) => ({
@@ -131,7 +132,37 @@ test("last used comes from the newest file inside, not the folder's own date", a
   assert.deepEqual(used, { date: day(2), from: "newest file inside" });
 });
 
-test("only du and git are ever run, and git only to read", async (t) => {
+const DF = [
+  { Type: "Images", TotalCount: "5", Active: "2", Size: "12.5GB", Reclaimable: "9.5GB (76%)" },
+  { Type: "Local Volumes", TotalCount: "2", Active: "1", Size: "1.2GB", Reclaimable: "500MB (41%)" },
+  { Type: "Build Cache", TotalCount: "9", Active: "0", Size: "0B", Reclaimable: "0B" },
+].map((u) => JSON.stringify(u)).join("\n");
+
+test("docker is your call, asked only through its own socket, and never offered by clean", async (t) => {
+  const home = await fakeHome(t, { ".colima/default/disk": "", ".colima/default/docker.sock": "" });
+  const { get, calls } = await look(home, { docker: DF });
+  const item = get("Colima data");
+  const host = `unix://${home}/.colima/default/docker.sock`;
+  assert.equal(item.verdict, "ask");
+  assert.match(item.why, /10\.0 GB/);
+  assert.equal(item.details?.[0], "Images: 12.5GB, 9.5GB (76%) unused");
+  assert.equal(item.command, `docker --host ${host} system prune`);
+  assert.equal(cleanable(item), false);
+  assert.deepEqual(calls.filter(([cmd]) => cmd === "docker"), [
+    ["docker", "--host", host, "system", "df", "--format", "{{json .}}"],
+  ]);
+});
+
+test("docker that isn't running, or answers oddly, gets no command", async (t) => {
+  const off = await look(await fakeHome(t, { ".colima/default/disk": "" }));
+  assert.equal(off.get("Colima data").command, undefined);
+  assert.match(off.get("Colima data").why, /Start Colima/);
+  assert.ok(!off.calls.some(([cmd]) => cmd === "docker"));
+  const odd = await look(await fakeHome(t, { ".colima/default/docker.sock": "" }), { docker: "Cannot connect" });
+  assert.equal(odd.get("Colima data").command, undefined);
+});
+
+test("without docker, only du and git are ever run, and git only to read", async (t) => {
   const { calls } = await look(await fakeHome(t, app()));
   for (const [cmd, , , sub] of calls) {
     if (cmd === "/usr/bin/du") continue;

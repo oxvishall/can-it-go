@@ -28,6 +28,8 @@ export interface Item {
   why: string;
   /** What happens if it goes, and how it comes back. */
   ifRemoved: string;
+  /** What's inside, one line each, when its own tool can say. */
+  details?: string[];
   /** Command that removes it, for you to run. `clean` never runs it. */
   command?: string;
   /** True if only its own tool should remove it, so `clean` leaves it out. */
