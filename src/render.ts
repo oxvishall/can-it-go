@@ -71,7 +71,7 @@ export function renderReport(report: Report, o: RenderOptions): string {
   if (report.items.length === 0) out.push("", "  Nothing large found.");
   out.push(
     "",
-    c.dim(`  Checked ${report.projects} projects. Nothing was deleted.`),
+    c.dim(`  Checked ${report.projects} project${report.projects === 1 ? "" : "s"}. Nothing was deleted.`),
     `  ${c.bold("can-it-go explain <name>")}  ${c.dim("why, and the command to remove it")}`,
     `  ${c.bold("can-it-go clean")}           ${c.dim("pick what to remove")}`,
     "",
