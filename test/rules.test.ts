@@ -150,6 +150,44 @@ const DF = [
   { Type: "Build Cache", TotalCount: "9", Active: "0", Size: "0B", Reclaimable: "0B" },
 ].map((u) => JSON.stringify(u)).join("\n");
 
+const MODELS = {
+  ".ollama/models/manifests/registry.ollama.ai/library/llama3.2/3b": JSON.stringify({ layers: [{ size: 2e9 }, { size: 19e6 }] }),
+  ".ollama/models/manifests/hf.co/someone/tiny/latest": "not json",
+  ".ollama/models/blobs/sha256-a": "",
+  ".cache/huggingface/hub/models--org--small/blobs/a": "",
+  ".cache/huggingface/hub/datasets--org--words/blobs/a": "",
+  ".cache/huggingface/hub/.locks/models--org--small/a": "",
+  ".lmstudio/models/maker/big-gguf/big.gguf": "",
+};
+
+test("ai models are your call, and dated by when they were downloaded", async (t) => {
+  const { get, report } = await look(await fakeHome(t, MODELS));
+  const ours = report.items.filter((i) => i.group === "AI models");
+  assert.deepEqual(ours.map((i) => i.name).sort(), [
+    "Hugging Face: org/small", "Hugging Face: org/words", "LM Studio: big-gguf", "Ollama models",
+  ]);
+  for (const i of ours) {
+    assert.equal(i.verdict, "ask");
+    assert.equal(i.lastUsed?.from, "downloaded");
+  }
+  assert.deepEqual(get("Ollama models").details, ["hf.co/someone/tiny:latest", "llama3.2:3b, 2.0 GB"]);
+  // Its models share files, so clean mustn't move the folder.
+  assert.equal(cleanable(get("Ollama models")), false);
+  assert.equal(cleanable(get("LM Studio: big-gguf")), true);
+});
+
+test("ai models something is using are kept", async (t) => {
+  const { get } = await look(await fakeHome(t, MODELS), { running: { commands: [
+    "/Applications/Ollama.app/Contents/Resources/ollama runner --model /x",
+    "python serve.py --model org/small",
+    "/Applications/LM Studio.app/Contents/MacOS/LM Studio",
+  ] } });
+  assert.equal(get("Ollama models").verdict, "keep");
+  assert.equal(get("Hugging Face: org/small").verdict, "keep");
+  assert.equal(get("Hugging Face: org/words").verdict, "ask");
+  assert.equal(get("LM Studio: big-gguf").verdict, "keep");
+});
+
 test("docker is your call, asked only through its own socket, and never offered by clean", async (t) => {
   const home = await fakeHome(t, { ".colima/default/disk": "", ".colima/default/docker.sock": "" });
   const { get, calls } = await look(home, { docker: DF });
