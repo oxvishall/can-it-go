@@ -1,9 +1,10 @@
 import path from "node:path";
 import type { Generated, Project } from "../projects.ts";
 import { exists, inside, list, pool, quote, rm } from "../system.ts";
-import { RECENT_DAYS, isRecent, latest } from "../time.ts";
+import { RECENT_DAYS, ago, isRecent, latest } from "../time.ts";
 import type { Finding, LastUsed } from "../types.ts";
 import type { Context, Rule } from "./context.ts";
+import { names } from "./gradle.ts";
 
 const BACK: Record<string, string> = {
   node_modules: "Your code stays. Install again (npm, yarn, pnpm or bun) to bring it back.",
@@ -19,7 +20,7 @@ const BACK: Record<string, string> = {
   venv: "Create the environment and install its requirements again.",
 };
 
-/** node_modules, .next, build, target… one finding per kind and project. */
+/** node_modules, .next, build, target… what can go is one finding per project, the rest one per kind. */
 export const projectRule: Rule = async (ctx) => {
   const per = await pool(ctx.projects, 8, (p) => inspectProject(p, ctx));
   return per.flat();
@@ -36,7 +37,7 @@ async function inspectProject(project: Project, ctx: Context): Promise<Finding[]
   const kinds = new Map<string, Generated[]>();
   for (const g of project.generated) kinds.set(g.kind, [...(kinds.get(g.kind) ?? []), g]);
 
-  return Promise.all(
+  const all = await Promise.all(
     [...kinds].map(async ([kind, found]): Promise<Finding> => {
       const paths = found.map((g) => g.path);
       const { verdict, why } = await judge(project, found, kind, used, open, ctx);
@@ -55,6 +56,23 @@ async function inspectProject(project: Project, ctx: Context): Promise<Finding[]
       };
     }),
   );
+  const go = all.filter((f) => f.verdict === "go");
+  return go.length < 2 ? all : [together(project, go, used, ctx.now), ...all.filter((f) => f.verdict !== "go")];
+}
+
+/** Everything that can go from one quiet project, as one finding. */
+function together(project: Project, all: Finding[], used: LastUsed | undefined, now: Date): Finding {
+  const quiet = used ? `Untouched for ${ago(used.date, now).replace(/ ago$/, "")}` : "A quiet project";
+  return {
+    name: `${path.basename(project.root)}: generated files`,
+    group: "Projects",
+    paths: all.flatMap((f) => f.paths),
+    verdict: "go",
+    why: `${quiet}. ${names(all.map((f) => f.name.slice(f.name.lastIndexOf(": ") + 2)))}.`,
+    ifRemoved: [...new Set(all.map((f) => f.ifRemoved))].join(" "),
+    command: all.map((f) => f.command).join(" && "),
+    lastUsed: used,
+  };
 }
 
 async function judge(

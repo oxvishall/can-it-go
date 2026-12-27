@@ -30,13 +30,13 @@ export interface RemoveOptions {
  */
 export async function remove(items: Item[], o: RemoveOptions): Promise<Outcome[]> {
   o.onProgress?.("Checking again");
-  const now = new Map((await o.recheck()).map((f) => [f.name + "\0" + f.paths[0], f]));
+  const now = new Map((await o.recheck()).map((f) => [f.paths[0], f]));
   const trash = path.join(o.home, ".Trash", `can-it-go ${stamp(o.now)}`);
   const out: Outcome[] = [];
 
   for (const item of items) {
     const skip = (note: string) => out.push({ item, result: "skipped", note });
-    const again = now.get(item.name + "\0" + item.paths[0]);
+    const again = now.get(item.paths[0]);
     if (!cleanable(item)) {
       skip("It isn't something clean may remove.");
       continue;

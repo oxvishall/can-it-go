@@ -18,6 +18,18 @@ test("node_modules of a quiet project can go", async (t) => {
   assert.equal(get("shop: node_modules").verdict, "go");
 });
 
+test("what can go from an old project is one line, and the rest stays apart", async (t) => {
+  const files = app({ "code/shop/.next/a": "", "code/shop/.venv/pyvenv.cfg": "home = /x" });
+  const { get, report } = await look(await fakeHome(t, files));
+  const item = get("shop: generated files");
+  assert.equal(item.verdict, "go");
+  assert.deepEqual(item.paths.map((p) => path.basename(p)).sort(), [".next", "node_modules"]);
+  assert.match(item.why, /^Untouched for 5 months\. /);
+  assert.match(item.command ?? "", /^rm -rf \S+ && rm -rf \S+$/);
+  assert.equal(get("shop: .venv").verdict, "ask");
+  assert.ok(!report.items.some((i) => i.name === "shop: node_modules"));
+});
+
 test("a project you edited lately is kept", async (t) => {
   const home = await fakeHome(t, app({ "code/shop/src/index.js": "" }));
   await fs.utimes(path.join(home, "code/shop/src/index.js"), NOW, NOW);

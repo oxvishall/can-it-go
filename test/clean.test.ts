@@ -49,6 +49,19 @@ test("a project opened after the scan is left alone", async (t) => {
   assert.ok(await exists(path.join(home, "code/shop/node_modules")));
 });
 
+test("an old project removed as one line says why if it's opened after the scan", async (t) => {
+  const home = await fakeHome(t, { ...files, "code/shop/.next/a": "" });
+  const { get, recheck } = await look(home);
+  const item = get("shop: generated files");
+  const later = await look(home, { running: { folders: [path.join(home, "code/shop")] } });
+  const [left] = await go(home, [item], later.recheck);
+  assert.equal(left?.result, "skipped");
+  assert.match(left?.note ?? "", /running in this project/);
+  const [done] = await go(home, [item], recheck);
+  assert.equal(done?.result, "deleted");
+  assert.deepEqual((await fs.readdir(path.join(home, "code/shop"))).sort(), [".git", "index.js", "package-lock.json", "package.json"]);
+});
+
 test("something in use is refused even if asked for", async (t) => {
   const home = await fakeHome(t, files);
   const { get, recheck } = await look(home, { running: { folders: [path.join(home, "code/shop")] } });
