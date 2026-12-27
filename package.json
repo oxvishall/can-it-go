@@ -33,6 +33,8 @@
     "gradle",
     "xcode",
     "docker",
+    "ollama",
+    "ai-models",
     "android",
     "flutter",
     "rust",

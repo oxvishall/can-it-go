@@ -8,8 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A disk scanner for developers. It finds the space taken by `node_modules`,
-Gradle, Xcode, Android emulators, Docker, package caches and more, then answers
-one question about each: can it go?
+Gradle, Xcode, Android emulators, Docker, local AI models, package caches and
+more, then answers one question about each: can it go?
 
 ![can-it-go sorting a Mac's storage into can go, your call and keep, with a size, last-used date and reason for each](docs/scan.png)
 
@@ -50,8 +50,8 @@ Options: `--all` shows every row, `--min 500` hides anything under 500 MB,
   never follows links.
 - There's no option to skip the question.
 
-A few things should only be removed by their own tool, such as Docker data, iOS
-simulators and the pnpm store. `clean` leaves those out, and `explain` shows the command.
+A few things should only be removed by their own tool, such as Docker data,
+Ollama models, iOS simulators and the pnpm store. `clean` leaves those out, and `explain` shows the command.
 
 ## The three verdicts
 
@@ -68,7 +68,8 @@ A big folder isn't always a useless one, so it looks for evidence first.
 - **Projects:** `node_modules`, `.next`, `build`, `target`, `Pods` and similar
   are kept if you committed or edited in the last 30 days, if something is
   running in the project, or if the files are saved in git. With no lock file,
-  no git or a finished APK inside, it's your call.
+  no git or a finished APK inside, it's your call. What can go from an old
+  project is shown as one line.
 - **Gradle:** each version is matched to the projects whose wrapper asks for
   it, and to running Gradle processes.
 - **Android:** system images are matched to the emulators that boot from them,
@@ -79,6 +80,8 @@ A big folder isn't always a useless one, so it looks for evidence first.
 - **Docker:** Docker Desktop, OrbStack and Colima. Always your call, because
   volumes can hold databases. If it's running, `explain` shows how much of the
   images, containers, volumes and build cache Docker counts as unused.
+- **AI models:** Ollama, LM Studio and Hugging Face. Always your call, because
+  nothing records when a model was last used. The date is when it was downloaded.
 - **Apps:** leftover editor data, app caches, old installers and the Trash.
 
 **"Last used" is an estimate.** macOS doesn't record it reliably for folders,
@@ -143,6 +146,13 @@ Start Docker, then run `npx can-it-go explain docker`. It shows what Docker
 counts as unused and gives you a `docker system prune` command. That clears
 stopped containers, unused networks, untagged images and build cache, and leaves
 your volumes alone.
+
+### Can I delete downloaded AI models?
+
+Yes, if you can download them again. Ollama, LM Studio and Hugging Face each
+keep their own copies, often several gigabytes per model. For Ollama, use
+`ollama rm <name>`, because its models share files. A model you made or
+fine-tuned yourself won't come back.
 
 ### Why is "System Data" or "Documents" so large on my Mac?
 
