@@ -9,6 +9,8 @@
   },
   "homepage": "https://github.com/oxvishall/can-it-go#readme",
   "repository": "https://github.com/oxvishall/can-it-go",
+  "privacyPolicyUrl": "https://github.com/oxvishall/can-it-go/blob/main/plugin/PRIVACY.md",
+  "supportUrl": "https://github.com/oxvishall/can-it-go/issues",
   "license": "MIT",
   "keywords": ["mac", "macos", "disk-cleanup", "disk-space", "storage", "node_modules", "xcode", "gradle", "docker"]
 }
