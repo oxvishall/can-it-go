@@ -98,8 +98,15 @@ explain the results and ask before removing anything. It follows the open
 npx skills add oxvishall/can-it-go
 ```
 
-It asks which agent to install it for. Then ask that agent, "What's filling my
-disk?"
+It asks which agent to install it for. In Claude Code, you can install it as a
+plugin instead:
+
+```
+/plugin marketplace add oxvishall/can-it-go
+/plugin install can-it-go@can-it-go
+```
+
+Then ask your agent, "What's filling my disk?"
 
 The agent has to run on your Mac. Claude or ChatGPT in a browser can't see
 your files.
