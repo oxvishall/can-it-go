@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "can-it-go",
-      "source": "./",
+      "source": "./plugin",
       "description": "Mac disk cleanup for developers. Scans your storage, says what is safe to delete and why, and asks before removing anything.",
       "category": "developer-tools"
     }
