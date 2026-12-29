@@ -1,0 +1,16 @@
+{
+  "name": "can-it-go",
+  "description": "The can-it-go plugin: find what is filling your Mac and what can go.",
+  "owner": {
+    "name": "oxvishall",
+    "url": "https://github.com/oxvishall"
+  },
+  "plugins": [
+    {
+      "name": "can-it-go",
+      "source": "./",
+      "description": "Mac disk cleanup for developers. Scans your storage, says what is safe to delete and why, and asks before removing anything.",
+      "category": "developer-tools"
+    }
+  ]
+}

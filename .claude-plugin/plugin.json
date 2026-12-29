@@ -1,0 +1,14 @@
+{
+  "name": "can-it-go",
+  "displayName": "can-it-go",
+  "version": "0.1.3",
+  "description": "Mac disk cleanup for developers. Scans your storage, says what is safe to delete and why, and asks before removing anything.",
+  "author": {
+    "name": "oxvishall",
+    "url": "https://github.com/oxvishall"
+  },
+  "homepage": "https://github.com/oxvishall/can-it-go#readme",
+  "repository": "https://github.com/oxvishall/can-it-go",
+  "license": "MIT",
+  "keywords": ["mac", "macos", "disk-cleanup", "disk-space", "storage", "node_modules", "xcode", "gradle", "docker"]
+}
