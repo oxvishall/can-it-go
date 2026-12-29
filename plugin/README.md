@@ -11,6 +11,11 @@ models, and package caches such as npm, pip, Homebrew and CocoaPods.
 
 - Claude Code running on your own Mac. Claude in a browser can't see your files.
 - Node 20 or newer.
+- The can-it-go tool, which you install once yourself:
+
+  ```sh
+  npm install -g can-it-go
+  ```
 
 ## How to use it
 
@@ -30,11 +35,18 @@ Each thing it finds gets one of three verdicts:
 
 ## What it does on your Mac
 
-- The skill runs the open-source `can-it-go` tool from npm. A scan only reads.
+- The skill runs the `can-it-go` tool you installed. A scan only reads.
 - Nothing is removed until you say yes to that item.
-- The tool makes no network requests and collects nothing. npm downloads the
-  tool itself. Claude sees the scan results, including file and folder names,
-  so it can explain them.
+- The tool makes no network requests and collects nothing. Claude sees the scan
+  results, including file and folder names, so it can explain them. See the
+  [privacy policy](PRIVACY.md).
+
+## If something goes wrong
+
+- **"command not found":** install the tool with the command above, then open a
+  new terminal.
+- **A verdict or size looks wrong:** please
+  [open an issue](https://github.com/oxvishall/can-it-go/issues).
 
 The tool's code, tests and limits are at
 https://github.com/oxvishall/can-it-go

@@ -14,11 +14,13 @@ gives a reason, a last-used date and a command for each. Scanning changes nothin
 1. Run the scan. It takes about half a minute.
 
    ```sh
-   npx -y can-it-go --json
+   can-it-go --json
    ```
 
-   If this repo is checked out, `node dist/cli.js --json` after `npm run build`
-   does the same.
+   If the command isn't found, tell the user that can-it-go has to be installed
+   first, and point them to
+   https://github.com/oxvishall/can-it-go/tree/main/plugin#what-you-need.
+   Don't install it for them.
 
 2. Show the user the totals and the largest items as a table: name, size, last
    used, verdict, why. Keep the tool's verdicts. Don't upgrade one yourself.

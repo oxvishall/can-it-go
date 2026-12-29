@@ -106,6 +106,9 @@ plugin instead:
 /plugin install can-it-go@can-it-go
 ```
 
+The plugin uses your own copy of the tool, so also run
+`npm install -g can-it-go` once.
+
 Then ask your agent, "What's filling my disk?"
 
 The agent has to run on your Mac. Claude or ChatGPT in a browser can't see
